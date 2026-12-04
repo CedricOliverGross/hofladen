@@ -15,21 +15,21 @@ services:
       timeout: 3s
       retries: 15
 
-  # hofladen-migrate:
-  #   image: ghcr.io/cedricolivergross/hofladen-app:${HOFLADEN_IMAGE_VERSION}:latest
-  #   command: ["migrate"]
-  #   environment:
-  #     DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@hofladen-db:5432/${POSTGRES_DB}"
-  #   depends_on:
-  #     hofladen-db:
-  #       condition: service_healthy
+  hofladen-migrate:
+    image: "ghcr.io/cedricolivergross/hofladen-app:${HOFLADEN_IMAGE_VERSION:-latest}"
+    command: ["migrate"]
+    environment:
+      DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@hofladen-db:5432/${POSTGRES_DB}?sslmode=disable"
+    depends_on:
+      hofladen-db:
+        condition: service_healthy
 
   hofladen-app:
-    image: ghcr.io/cedricolivergross/hofladen-app:latest
+    image: "ghcr.io/cedricolivergross/hofladen-app:${HOFLADEN_IMAGE_VERSION:-latest}"
     environment:
-      DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@hofladen-db:5432/${POSTGRES_DB}"
-    # depends_on:
-    #   hofladen-migrate:
-    #     condition: service_completed_successfully
+      DATABASE_URL: "postgres://${POSTGRES_USER}:${POSTGRES_PASSWORD}@hofladen-db:5432/${POSTGRES_DB}?sslmode=disable"
+    depends_on:
+      hofladen-migrate:
+        condition: service_completed_successfully
     ports:
       - "127.0.0.1:8080:8080"
